@@ -53,5 +53,8 @@
                 </div>
             </div>
         </div>
-    </div>
-@endsection
+
+        {{-- Add Section Table --}}
+        @include('dashboard.product-section.table')
+
+    @endsection

@@ -66,7 +66,7 @@ class ProductSectionController extends Controller
         ]);
         $productSection->update($validated);
 
-        return redirect()->route('product-sections.index')->with('success', 'Product Section updated successfully!');
+        return redirect()->route('dashboard.product-sections.index')->with('success', 'Product Section updated successfully!');
     }
 
     /**

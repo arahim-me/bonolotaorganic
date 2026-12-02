@@ -14,7 +14,9 @@ class SectionImage extends Model
         'sub_title',
         'description',
         'button',
-        'image',
+        'image_left',
+        'image_right',
+        'image_bg',
         'return_url',
         'is_published',
     ];

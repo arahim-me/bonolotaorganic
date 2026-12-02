@@ -30,7 +30,8 @@
                     <thead>
                         <tr>
                             <th>#</th>
-                            <th>Image</th>
+                            <th>Left Image</th>
+                            <th>Right Image</th>
                             <th>Title</th>
                             <th>Section</th>
                             <th>Status</th>
@@ -42,8 +43,16 @@
                             <tr>
                                 <td>{{ $loop->iteration }}</td>
                                 <td>
-                                    @if ($item->image)
-                                        <img src="{{ asset('uploads/section-images/' . $item->image ?? 'default.png') }}"
+                                    @if ($item->image_left)
+                                        <img src="{{ asset('uploads/section-images/' . $item->image_left ?? 'default.png') }}"
+                                            width="100" height="55" class="rounded border" style="object-fit: cover;">
+                                    @else
+                                        <span class="text-muted">No Image</span>
+                                    @endif
+                                </td>
+                                <td>
+                                    @if ($item->image_right)
+                                        <img src="{{ asset('uploads/section-images/' . $item->image_right ?? 'default.png') }}"
                                             width="100" height="55" class="rounded border" style="object-fit: cover;">
                                     @else
                                         <span class="text-muted">No Image</span>

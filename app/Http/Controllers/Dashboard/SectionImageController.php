@@ -31,7 +31,7 @@ class SectionImageController extends Controller
     {
         $title = 'Create Section Image';
 
-        $sections = ProductSection::orderBy('name')->get();
+        $sections = ProductSection::where('is_published', true)->get();
 
         return view('dashboard.section-images.create', compact(
             'sections',
@@ -48,7 +48,11 @@ class SectionImageController extends Controller
             'sub_title' => ['nullable', 'string', 'max:255'],
             'description' => ['nullable', 'string'],
             'button' => ['nullable', 'string', 'max:100'],
-            'image' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+
+            'image_left' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'image_right' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'image_bg' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+
             'return_url' => ['nullable', 'string', 'max:255'],
             'is_published' => ['nullable', 'boolean'],
         ]);
@@ -60,9 +64,24 @@ class SectionImageController extends Controller
 
         $validated['is_published'] = $request->boolean('is_published');
 
-        if ($request->hasFile('image')) {
-            $validated['image'] = $this->uploadImage(
-                $request->file('image')
+        // Upload Left Image
+        if ($request->hasFile('image_left')) {
+            $validated['image_left'] = $this->uploadImage(
+                $request->file('image_left')
+            );
+        }
+
+        // Upload Right Image
+        if ($request->hasFile('image_right')) {
+            $validated['image_right'] = $this->uploadImage(
+                $request->file('image_right')
+            );
+        }
+
+        // Upload Background Image
+        if ($request->hasFile('image_bg')) {
+            $validated['image_bg'] = $this->uploadImage(
+                $request->file('image_bg')
             );
         }
 
@@ -89,7 +108,7 @@ class SectionImageController extends Controller
     {
         $title = 'Edit Section Image';
 
-        $sections = ProductSection::orderBy('name')->get();
+        $sections = ProductSection::where('is_published', true)->get();
 
         return view('dashboard.section-images.edit', compact(
             'sectionImage',
@@ -103,16 +122,22 @@ class SectionImageController extends Controller
         $validated = $request->validate([
             'section_id' => ['required', 'exists:product_sections,id'],
             'title' => ['required', 'string', 'max:255'],
+
             'slug' => [
                 'nullable',
                 'string',
                 'max:255',
                 Rule::unique('section_images', 'slug')->ignore($sectionImage->id),
             ],
+
             'sub_title' => ['nullable', 'string', 'max:255'],
             'description' => ['nullable', 'string'],
             'button' => ['nullable', 'string', 'max:100'],
-            'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+
+            'image_left' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'image_right' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'image_bg' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+
             'return_url' => ['nullable', 'string', 'max:255'],
             'is_published' => ['nullable', 'boolean'],
         ]);
@@ -125,14 +150,30 @@ class SectionImageController extends Controller
 
         $validated['is_published'] = $request->boolean('is_published');
 
-        if ($request->hasFile('image')) {
+        // Update Left Image
+        if ($request->hasFile('image_left')) {
+            $this->deleteImage($sectionImage->image_left);
 
-            // Delete old image
-            $this->deleteImage($sectionImage->image);
+            $validated['image_left'] = $this->uploadImage(
+                $request->file('image_left')
+            );
+        }
 
-            // Upload new image
-            $validated['image'] = $this->uploadImage(
-                $request->file('image')
+        // Update Right Image
+        if ($request->hasFile('image_right')) {
+            $this->deleteImage($sectionImage->image_right);
+
+            $validated['image_right'] = $this->uploadImage(
+                $request->file('image_right')
+            );
+        }
+
+        // Update Background Image
+        if ($request->hasFile('image_bg')) {
+            $this->deleteImage($sectionImage->image_bg);
+
+            $validated['image_bg'] = $this->uploadImage(
+                $request->file('image_bg')
             );
         }
 
@@ -145,8 +186,10 @@ class SectionImageController extends Controller
 
     public function destroy(SectionImage $sectionImage)
     {
-        // Delete image from public folder
-        $this->deleteImage($sectionImage->image);
+        // Delete all images
+        $this->deleteImage($sectionImage->image_left);
+        $this->deleteImage($sectionImage->image_right);
+        $this->deleteImage($sectionImage->image_bg);
 
         $sectionImage->delete();
 
@@ -178,7 +221,7 @@ class SectionImageController extends Controller
             mkdir($directory, 0755, true);
         }
 
-        $imageName = time() . '_' . rand(1, 100) . '.' .
+        $imageName = time() . '_' . Str::random(10) . '.' .
             $image->getClientOriginalExtension();
 
         $image->move($directory, $imageName);

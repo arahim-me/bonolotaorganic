@@ -12,7 +12,6 @@ class ProductSection extends Model
         'position',
         'description',
         'image',
-        'return_url',
         'is_publised',
     ];
 

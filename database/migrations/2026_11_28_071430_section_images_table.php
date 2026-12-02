@@ -19,7 +19,9 @@ return new class extends Migration {
             $table->string('sub_title')->nullable();
             $table->text('description')->nullable();
             $table->string('button')->nullable();
-            $table->string('image')->nullable();
+            $table->string('image_left')->nullable();
+            $table->string('image_right')->nullable();
+            $table->string('image_bg')->nullable();
             $table->string('return_url')->nullable();
             $table->boolean('is_published')->default(false);
             $table->timestamps();

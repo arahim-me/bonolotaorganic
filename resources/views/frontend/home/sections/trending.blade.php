@@ -153,15 +153,12 @@
                         </div>
                     </div>
                 </div>
-                @if ($section->sectionImages)
-                    @php
-                        $image = $section->sectionImages->first();
-                    @endphp
+                @if ($section->image)
                     <div class="col-12 col-lg-6 col-xl-5">
                         <!-- category-product-banner start -->
                         <div class="category-product-banner height-lg-100 position-relative banner-hover br-hidden">
                             <a href="collection.html" class="d-block height-lg-100 banner-img"><img
-                                    src="{{ asset('uploads/section-images/' . $image->image ?? 'default.png') }}"
+                                    src="{{ asset('uploads/section-images/' . $section->image ?? 'default.png') }}"
                                     class="w-100 height-lg-100 img-fluid" alt="product-banner1"></a>
                             <div
                                 class="position-absolute bottom-0 start-0 end-0 meb-30 meb-xl-50 mlr-15 mlr-md-30 mlr-xxl-50">
